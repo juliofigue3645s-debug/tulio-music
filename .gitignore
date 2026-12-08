@@ -1,0 +1,7 @@
+﻿build/
+dist/
+Output/
+__pycache__/
+*.spec
+*.db
+*.log
