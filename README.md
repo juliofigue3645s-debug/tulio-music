@@ -43,4 +43,5 @@ pip install pygame av yt-dlp certifi mutagen
 
 # 3. Iniciar la aplicación
 python main.py
-<img width="1917" height="982" alt="image" src="https://github.com/user-attachments/assets/ef7b5ab6-38dc-40e5-aaf7-043bd812f593" />
+````
+<img width="1917" height="982" alt="image" src="https://github.com/user-attachments/assets/797c7e8d-7c47-4e2f-99da-1ee429e4efce" />
