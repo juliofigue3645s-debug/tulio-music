@@ -20,6 +20,44 @@ import traceback
 import urllib.parse
 import urllib.request
 
+
+def obtener_directorio_seguro(tipo="datos"):
+    """
+    Devuelve una ruta en AppData Local o Temp con permisos de escritura
+    garantizados, evitando carpetas protegidas por Windows Defender y OneDrive.
+    """
+    base_appdata = os.environ.get("LOCALAPPDATA") or tempfile.gettempdir()
+
+    if tipo == "descargas":
+        rutas_candidatas = [
+            os.path.join(base_appdata, "TulioMusic", "Descargas"),
+            os.path.join(tempfile.gettempdir(), "TulioMusic", "Descargas"),
+        ]
+    elif tipo == "cache":
+        rutas_candidatas = [
+            os.path.join(base_appdata, "TulioMusic", "Cache"),
+            os.path.join(tempfile.gettempdir(), "TulioMusic", "Cache"),
+        ]
+    else:  # "datos" (base de datos SQLite y configuración)
+        rutas_candidatas = [
+            os.path.join(base_appdata, "TulioMusic"),
+            os.path.join(tempfile.gettempdir(), "TulioMusic"),
+        ]
+
+    for ruta in rutas_candidatas:
+        try:
+            os.makedirs(ruta, exist_ok=True)
+            archivo_prueba = os.path.join(ruta, ".write_test")
+            with open(archivo_prueba, "w", encoding="utf-8") as f:
+                f.write("ok")
+            os.remove(archivo_prueba)
+            return ruta
+        except OSError:
+            continue
+
+    return tempfile.gettempdir()
+
+
 if sys.stdin is None:
     sys.stdin = open(os.devnull, "r", encoding="utf-8")
 if sys.stdout is None:
@@ -140,14 +178,8 @@ class LogicaReproductor:
             except Exception:
                 pygame.mixer.init()
 
-        self.cache_dir = os.path.join(tempfile.gettempdir(), "TulioMusicCache")
-        os.makedirs(self.cache_dir, exist_ok=True)
-
-        self.ytdlp_cache_dir = os.path.join(self.cache_dir, "ytdlp_cache")
-        os.makedirs(self.ytdlp_cache_dir, exist_ok=True)
-
-        self.downloads_dir = os.path.join(os.path.expanduser("~"), "Music", "TulioMusic")
-        os.makedirs(self.downloads_dir, exist_ok=True)
+        self.cache_dir = obtener_directorio_seguro("cache")
+        self.downloads_dir = obtener_directorio_seguro("descargas")
 
         self.actual = None
         self.cola = []
@@ -355,7 +387,7 @@ class LogicaReproductor:
             "no_warnings": True,
             "logger": _LoggerSilencioso(),
             "nocheckcertificate": True,
-            "cachedir": self.ytdlp_cache_dir,
+            "cachedir": False,
             "extract_flat": True,
             "skip_download": True,
             "noplaylist": True,
@@ -518,7 +550,7 @@ class LogicaReproductor:
                 "no_warnings": True,
                 "logger": _LoggerSilencioso(),
                 "nocheckcertificate": True,
-                "cachedir": self.ytdlp_cache_dir,
+                "cachedir": False,
                 "noplaylist": True,
                 "overwrites": True,
                 "progress_hooks": [_hook],
@@ -609,7 +641,7 @@ class LogicaReproductor:
                     if cerrar:
                         conn.close()
 
-                callback(True, f"Descargada en Música\\TulioMusic: {item['titulo']}", cid)
+                callback(True, f"Descargada offline: {item['titulo']}", cid)
             except Exception as exc:
                 self._registrar_error("descargar_permanente", exc)
                 msg = RE_ANSI.sub("", str(exc))[:65]

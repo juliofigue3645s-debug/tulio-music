@@ -1,14 +1,22 @@
 import os
 import sqlite3
+import tempfile
 import threading
 
 
 class BaseDatos:
     def __init__(self, ruta_bd):
-        carpeta = os.path.dirname(os.path.abspath(ruta_bd))
-        if carpeta:
+        try:
+            carpeta = os.path.dirname(os.path.abspath(ruta_bd))
+            if carpeta:
+                os.makedirs(carpeta, exist_ok=True)
+        except OSError:
+            base_local = os.environ.get("LOCALAPPDATA") or tempfile.gettempdir()
+            carpeta = os.path.join(base_local, "TulioMusic")
             os.makedirs(carpeta, exist_ok=True)
+            ruta_bd = os.path.join(carpeta, os.path.basename(ruta_bd) or "musica.db")
 
+        self.ruta_bd = ruta_bd
         self._lock = threading.RLock()
         self.conn = sqlite3.connect(ruta_bd, check_same_thread=False)
         self.conn.row_factory = sqlite3.Row

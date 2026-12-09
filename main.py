@@ -4,6 +4,7 @@ Ejecutar este archivo para iniciar el reproductor.
 """
 import os
 import re
+import shutil
 import sys
 import time
 import random
@@ -11,7 +12,7 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, simpledialog
 import tkinter.font as tkfont
 
-from backend import LogicaReproductor, FEEDS_INICIO
+from backend import LogicaReproductor, FEEDS_INICIO, obtener_directorio_seguro
 import ui
 
 if getattr(sys, "frozen", False):
@@ -19,7 +20,16 @@ if getattr(sys, "frozen", False):
 else:
     BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
-RUTA_BD = os.path.join(BASE_DIR, "musica.db")
+DATA_DIR = obtener_directorio_seguro("datos")
+RUTA_BD = os.path.join(DATA_DIR, "musica.db")
+
+_bd_legado = os.path.join(BASE_DIR, "musica.db")
+if _bd_legado != RUTA_BD and os.path.isfile(_bd_legado) and not os.path.exists(RUTA_BD):
+    try:
+        shutil.copy2(_bd_legado, RUTA_BD)
+    except OSError:
+        pass
+
 ALTO_FILA = 52
 RE_LRC = re.compile(r"\[(\d{1,2}):(\d{2})(?:[.,](\d{1,3}))?\]")
 RE_LRC_META = re.compile(r"^\[(ti|ar|al|au|length|by|offset|re|ve):([^\]]*)\]$", re.I)
@@ -1940,7 +1950,7 @@ class App:
         menu.add_command(label="Ver letra", command=lambda: self._reproducir_fila(idx, abrir_letra=True))
 
         if c.get("origen") == "online":
-            menu.add_command(label="Descargar offline (Música\\TulioMusic)", command=lambda item=c: self._descargar_cancion_online(item))
+            menu.add_command(label="Descargar offline", command=lambda item=c: self._descargar_cancion_online(item))
 
         if cid is not None:
             menu.add_command(label="Editar título y artista", command=lambda i=cid: self._editar_info_modal(i))

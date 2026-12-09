@@ -1,13 +1,13 @@
 [Setup]
 AppName=Tulio Music
-AppVersion=1.0.0
+AppVersion=1.0.1
 DefaultDirName={autopf}\Tulio Music
 DefaultGroupName=Tulio Music
 PrivilegesRequired=lowest
 SetupIconFile=icono.ico
 UninstallDisplayIcon={app}\TulioMusic.exe
 OutputDir=Output
-OutputBaseFilename=TulioMusic_Setup_v1.0.0
+OutputBaseFilename=TulioMusic_Setup_v1.0.1
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
